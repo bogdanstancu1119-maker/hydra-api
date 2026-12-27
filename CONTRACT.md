@@ -36,7 +36,7 @@ primește un client real.
 
 | Câmp | Tip | Obligatoriu | Semnificație |
 | --- | --- | --- | --- |
-| `prompt` | string | da (exceptând `action`) | întrebarea; maximum **600** caractere după `trim()` |
+| `prompt` | string | da (exceptând `action`) | întrebarea; maximum **2000** caractere după `trim()` |
 | `action` | string | nu | `"cheie"` cere o cheie Hydra nouă, fără să fie nevoie de prompt |
 | `api_key` | string | nu | alternativă la antetul `X-Hydra-API-Key` |
 | `unitar_total` / `unitar_autotest` | boolean | nu | **rezervat platformei**: întoarce un puls de sănătate (`{ok:true, organ, stare:"viu"}`). Nu este pentru uz public. |
@@ -61,7 +61,7 @@ pe care o poți purta ca să demonstrezi că ai trecut prin poartă.
 | --- | --- | --- |
 | **Cotă de tokenuri / credite** | **nu există** | nu se numără tokenuri, nu se consumă credite, nu există plan |
 | **Limită de ritm (cereri/secundă, pe zi)** | **nu există, nici aplicată, nici declarată** | nu promitem o cifră pe care nu o impunem |
-| **Mărimea promptului** | **600 caractere, aplicată** | peste limită: `400` cu `code: "prompt_too_long"` |
+| **Mărimea promptului** | **2000 caractere, aplicată** | peste limită: `400` cu `code: "prompt_too_long"` |
 | **Mărimea body-ului** | nedeclarată | nu există limită proprie verificată; ține-te la un `prompt` normal |
 | **Cache** | `Cache-Control: no-store` | fiecare răspuns e proaspăt |
 
@@ -100,7 +100,7 @@ verificate live în producție (vezi §0).
 | --- | --- | --- | --- |
 | `200` | — | servit normal | citește `raspuns` și `status` |
 | `400` | `prompt_missing` | body-ul nu conține `prompt` (și nu e o cerere de cheie) | trimite `{"prompt": "..."}` |
-| `400` | `prompt_too_long` | promptul depășește 600 de caractere după `trim()` | scurtează promptul; nu reîncerca identic |
+| `400` | `prompt_too_long` | promptul depășește 2000 de caractere după `trim()` | scurtează promptul; nu reîncerca identic |
 | `401` | `invalid_key` | ai trimis `X-Hydra-API-Key` (sau `api_key` în body) și nu e o cheie Hydra validă | scoate cheia și retrimite, sau cere una nouă cu `{"action":"cheie"}` |
 | `405` | `method_not_allowed` | altă metodă decât `POST` (`GET`, `PUT`, `DELETE`) | folosește `POST` cu `Content-Type: application/json` |
 | `409` | `quarantine` | textul a trecut prin organul de imunitate și a fost clasat ca atac (virus, vierme, atac cibernetic, bombă publicitară, parazit). Semnătura lui a fost reținută ca anticorp, ca să fie recunoscut altă dată. **Textul nu ajunge la motor și nu se emite cheie.** | reformulează fără tiparele de atac. Răspunsul conține `ordine: {motiv, risc, tip, semnaturi}` — citește-l ca să înțelegi de ce. Retrimiterea aceluiași text dă același `409` |
@@ -110,7 +110,7 @@ Exemplu de eroare completă:
 
 ```json
 {
-  "error": "Prompt maxim 600 caractere",
+  "error": "Prompt maxim 2000 caractere",
   "code": "prompt_too_long",
   "versiune": "v1"
 }
@@ -151,7 +151,7 @@ Tratează poarta ca un loc public.
   `Authorization` e permis de CORS, dar **necitit** de server (vezi §2).
 - **Fără cheie nu există identitate**, deci nu putem atribui abuzul cuiva.
 - Singura apărare aplicată azi: **carantina** din §5 (clasificare deterministă pe text,
-  semnătură reținută) plus limita de 600 de caractere. Nu există limită de ritm, blocare
+  semnătură reținută) plus limita de 2000 de caractere. Nu există limită de ritm, blocare
   pe IP sau verificare de origine.
 - Urmarea onestă: dacă API-ul e lovit cu volum, singurul efect garantat este că
   organismul învață tiparul; nu promitem că rămâne disponibil sub abuz.
