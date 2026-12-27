@@ -9,13 +9,13 @@ Knowledge that is missing is declared as missing, never invented.
 - **Method:** `POST` with `Content-Type: application/json`
 - **Auth:** none required. A Hydra key is optional and changes nothing functional today.
 - **CORS:** `Access-Control-Allow-Origin: *` — callable from a browser, another origin, or a server.
-- **Prompt limit:** 600 characters. **Token/credit quota: none. Rate limit: none (and none declared).**
+- **Prompt limit:** 2000 characters. **Token/credit quota: none. Rate limit: none (and none declared).**
 
 ## Open for testing
 
 The API is available for developers to test. It can be called with no account and no key; the
 Hydra key is optional. There is no fixed documented token quota, but the prompt is limited to
-600 characters per request, and availability depends on the infrastructure and the capacity of
+2000 characters per request, and availability depends on the infrastructure and the capacity of
 the service. Hydra works differently from a classic LLM API, so test it in your own scenarios
 and send feedback through GitHub issues.
 
@@ -93,7 +93,7 @@ curl -X POST https://hidra-smart-core.base44.app/functions/hydraApiLiber \
 An error looks like this (verified live):
 
 ```json
-{ "error": "Prompt maxim 600 caractere", "code": "prompt_too_long", "versiune": "v1" }
+{ "error": "Prompt maxim 2000 caractere", "code": "prompt_too_long", "versiune": "v1" }
 ```
 
 ## 2. Two limits, not one
@@ -102,7 +102,7 @@ An error looks like this (verified live):
 | --- | --- |
 | Tokens, credits, monthly quota | **none** — nothing is counted |
 | Requests per second / per day | **none** — and none is declared, because none is enforced |
-| Prompt length | **600 characters**, enforced (`400`) |
+| Prompt length | **2000 characters**, enforced (`400`) |
 | Body `Cache-Control` | `no-store` |
 
 No quota does not mean unlimited safe volume: read §8 of `CONTRACT.md` about abuse.
@@ -137,7 +137,7 @@ code, never on the text.
 | --- | --- | --- |
 | `200` | — | Served. |
 | `400` | `prompt_missing` | Missing `prompt`. |
-| `400` | `prompt_too_long` | Longer than 600 characters. |
+| `400` | `prompt_too_long` | Longer than 2000 characters. |
 | `401` | `invalid_key` | A key was sent and it is not a valid Hydra key. Omit the header, or request a new one. |
 | `405` | `method_not_allowed` | Method other than `POST` (or `OPTIONS`). |
 | `409` | `quarantine` | The text entered internal quarantine as a likely attack — its signature was retained as an antibody. It never reaches the engine. `ordine: {motiv, risc, tip, semnaturi}` says why. Resending the same text returns `409` again; rephrase. |
